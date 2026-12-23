@@ -14,6 +14,7 @@ export async function localDeps(uploadBase: string, env: Record<string, string |
   await pg.exec(sql('migrations/20261222000001_core.sql'));
   await pg.exec(sql('migrations/20261223000001_medicine_identity.sql'));
   await pg.exec(sql('migrations/20261223000002_missing_medicines.sql'));
+  await pg.exec(sql('migrations/20261223000003_search_link.sql'));
   await pg.exec(sql('seed/demo_medicines.sql'));
 
   const files = new Map<string, Uint8Array>();

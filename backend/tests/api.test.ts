@@ -162,6 +162,29 @@ test('clearly read unknown names are listed for review, by name only', async () 
   expect(await missing()).toHaveLength(1);
 });
 
+test('a brand with its ingredient in brackets matches only when the two agree', async () => {
+  await ctx.pg.exec(`insert into medicines (brand_name, generic_name, strength, source, is_demo) values
+    ('Zztoujo', 'Insulin Zzglargine', '300', 'test', true), ('Zzerli', 'Zzempagli', '10mg', 'test', true),
+    ('Zzerlina', 'Zzempagli + Zzlinagli', '10mg', 'test', true), ('Zzother', 'Zzempagli', '10mg', 'test', true)`);
+  const names = ['Zztoujo (Zzglargine)', 'Insulin Zzglargine (Zztoujo)', 'Zztoujo (Zzempagli)', 'Zzerlina (Zzempagli)', 'Zzempagli (Zzerlu)', 'Zztoujo (300)'];
+  const ms = (await scanNames(...names.map((n) => [n, 'recognized'] as [string, 'recognized']))).medicines;
+  expect(ms.map((m) => [m.match.status, m.match.matched_brand])).toEqual([
+    ['exact', 'Zztoujo'], ['exact', 'Zztoujo'], ['possible', null], ['possible', null], ['possible', null], ['possible', null]]);
+  expect(ms[0]!.match.known_strengths).toEqual(['300']);
+  expect(ms[2]!.match.candidates[0]!.brand_name).toBe('Zztoujo');
+  expect(ms[4]!.match.candidates[0]!.brand_name).toBe('Zzerli');
+  // Only the brand nobody has listed goes to review.
+  expect((await missing()).filter((r) => r.name.includes('(')).map((r) => r.name)).toEqual(['Zzempagli (Zzerlu)']);
+  expect((await scanNames(['Zztoujo (Zzglargine)', 'unclear'])).medicines[0]!.match.status).toBe('possible');
+  await ctx.pg.exec(`delete from medicines where source = 'test'; delete from missing_medicines where name like '%(%'`);
+});
+
+test('every listed name gets a search link that symbols cannot break', async () => {
+  const { rows } = await ctx.pg.query<any>(`insert into missing_medicines (name) values ('Zz-Plus C&D "50%" #1') returning search_link`);
+  expect(new URL(rows[0].search_link).searchParams.get('q')).toBe('"Zz-Plus C D 50 1" medicine ingredient Pakistan');
+  await ctx.pg.exec(`delete from missing_medicines where name like 'Zz-Plus%'`);
+});
+
 test('approval needs an ingredient and a source, then the next scan matches', async () => {
   const set = (sql: string) => ctx.pg.query(`update missing_medicines set ${sql} where name = 'Zzunknown'`);
   await expect(set(`status = 'approved'`)).rejects.toThrow(/Fill in ingredient/);

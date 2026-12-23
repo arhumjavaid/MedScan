@@ -42,6 +42,7 @@ Then restart `npm start`. Use the network address, not `localhost`, or a phone c
    - `backend/supabase/migrations/20261222000002_storage.sql`
    - `backend/supabase/migrations/20261223000001_medicine_identity.sql`
    - `backend/supabase/migrations/20261223000002_missing_medicines.sql`
+   - `backend/supabase/migrations/20261223000003_search_link.sql`
    - `backend/supabase/seed/demo_medicines.sql` (optional, invented records only)
 
    Set `SUPABASE_URL` and `SUPABASE_SECRET_KEY` (the `sb_secret_...` key).
@@ -80,7 +81,7 @@ That is a dry run. Add `--commit` to write. Columns: `brand_name` (required), `g
 
 When a clearly read name is not in the list, the backend adds the name to `missing_medicines`. In Supabase, open Table Editor, `missing_medicines`:
 
-1. Check the name against a trusted source. It may be a misreading, so reject it if you cannot find it.
+1. Open `search_link`, a ready-made web search for the name, and check it against a trusted source. It may be a misreading, so reject it if you cannot find it.
 2. Fill in `ingredient` and `source_link`, and `strength`, `dosage_form` and `manufacturer` if known.
 3. Set `status` to `approved` or `rejected`.
 
