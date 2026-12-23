@@ -5,6 +5,7 @@ const FOREST = '#10231D'; // theme/tokens.ts: background
 const config: ExpoConfig = {
   name: 'MediScan',
   slug: 'mediscan',
+  owner: 'arham_javaid',
   version: '1.0.0',
   orientation: 'portrait',
   scheme: 'mediscan',
@@ -35,6 +36,7 @@ const config: ExpoConfig = {
     'expo-secure-store',
     'expo-sharing',
   ],
+  extra: { eas: { projectId: 'e9aeb84c-e1a5-407d-a3c2-6b8f547f4367' } },
   experiments: { typedRoutes: true, reactCompiler: true },
 };
 export default config;

@@ -110,10 +110,10 @@ npm install -g eas-cli
 cd mobile && eas login && eas init
 ```
 
-`app.config.ts` is code, so `eas init` prints a project ID for you to add as `extra: { eas: { projectId: '...' } }`. Builds do not read your local `.env`, so store the backend address with EAS:
+The project is linked to an Expo account in `app.config.ts` (`owner` and `projectId`). To build under another account, remove both, run `eas init`, and add the project ID it prints. Builds do not read your local `.env`, so store the backend address with EAS:
 
 ```bash
-cd mobile && eas env:create --environment preview --name EXPO_PUBLIC_API_URL --value https://<your-app>.vercel.app --visibility plaintext
+cd mobile && eas env:set --environment preview --name EXPO_PUBLIC_API_URL --value https://<your-app>.vercel.app --visibility plaintext
 ```
 
 ```bash
