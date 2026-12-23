@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/scans/analyze.ts": {
+      "maxDuration": 60
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/maintenance/purge",
+      "schedule": "0 3 * * *"
+    }
+  ],
+  "regions": [
+    "bom1"
+  ]
+}

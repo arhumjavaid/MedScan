@@ -1,0 +1,40 @@
+import type { ExpoConfig } from 'expo/config';
+
+const FOREST = '#10231D'; // theme/tokens.ts: background
+
+const config: ExpoConfig = {
+  name: 'MediScan',
+  slug: 'mediscan',
+  version: '1.0.0',
+  orientation: 'portrait',
+  scheme: 'mediscan',
+  icon: './assets/images/icon.png',
+  userInterfaceStyle: 'dark',
+  backgroundColor: FOREST,
+  ios: {
+    bundleIdentifier: process.env.APP_ID ?? 'com.mediscan.app',
+    supportsTablet: true,
+    config: { usesNonExemptEncryption: false },
+  },
+  android: {
+    package: process.env.APP_ID ?? 'com.mediscan.app',
+    allowBackup: false, // saved prescriptions must not leave the phone through cloud backup
+    adaptiveIcon: {
+      backgroundColor: FOREST,
+      foregroundImage: './assets/images/android-icon-foreground.png',
+      monochromeImage: './assets/images/android-icon-monochrome.png',
+    },
+    blockedPermissions: ['android.permission.RECORD_AUDIO'],
+  },
+  web: { favicon: './assets/images/favicon.png' },
+  plugins: [
+    'expo-router',
+    ['expo-splash-screen', { backgroundColor: FOREST, image: './assets/images/splash-icon.png', imageWidth: 120 }],
+    ['expo-camera', { cameraPermission: 'MediScan uses the camera to photograph your prescription.', microphonePermission: false, recordAudioAndroid: false, barcodeScannerEnabled: false }],
+    ['expo-image-picker', { photosPermission: 'MediScan opens the prescription photo you choose.', cameraPermission: false, microphonePermission: false }],
+    'expo-secure-store',
+    'expo-sharing',
+  ],
+  experiments: { typedRoutes: true, reactCompiler: true },
+};
+export default config;
