@@ -1,5 +1,6 @@
 import type { ExpoConfig } from 'expo/config';
 
+const CAMERA_REASON = 'MediScan uses the camera to photograph your prescription.';
 const FOREST = '#10231D'; // theme/tokens.ts: background
 
 const config: ExpoConfig = {
@@ -29,10 +30,11 @@ const config: ExpoConfig = {
   },
   web: { favicon: './assets/images/favicon.png' },
   plugins: [
+    // Both camera plugins need the text: cameraPermission: false on either one removes the camera from the whole app.
     'expo-router',
     ['expo-splash-screen', { backgroundColor: FOREST, image: './assets/images/splash-icon.png', imageWidth: 120 }],
-    ['expo-camera', { cameraPermission: 'MediScan uses the camera to photograph your prescription.', microphonePermission: false, recordAudioAndroid: false, barcodeScannerEnabled: false }],
-    ['expo-image-picker', { photosPermission: 'MediScan opens the prescription photo you choose.', cameraPermission: false, microphonePermission: false }],
+    ['expo-camera', { cameraPermission: CAMERA_REASON, microphonePermission: false, recordAudioAndroid: false, barcodeScannerEnabled: false }],
+    ['expo-image-picker', { photosPermission: 'MediScan opens the prescription photo you choose.', cameraPermission: CAMERA_REASON, microphonePermission: false }],
     'expo-secure-store',
     'expo-sharing',
   ],

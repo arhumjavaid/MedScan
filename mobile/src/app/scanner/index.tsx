@@ -1,7 +1,7 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, AppState, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '@/components/common/AppText';
 import { Button } from '@/components/common/Button';
@@ -15,7 +15,7 @@ import { colors, space, tint } from '@/theme/tokens';
 export default function Scanner() {
   const { top, bottom } = useSafeAreaInsets();
   const camera = useRef<CameraView>(null);
-  const [permission, requestPermission] = useCameraPermissions();
+  const [permission, requestPermission, checkPermission] = useCameraPermissions();
   const [focused, setFocused] = useState(true);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -24,6 +24,12 @@ export default function Scanner() {
 
   // Unmount the camera while another screen is on top, so it is not left running.
   useFocusEffect(useCallback(() => { setFocused(true); setBusy(false); return () => { setFocused(false); setReady(false); setTorch(false); }; }, []));
+
+  // Coming back from phone settings: notice that the camera was turned on there.
+  useEffect(() => {
+    const listener = AppState.addEventListener('change', (state) => { if (state === 'active') checkPermission(); });
+    return () => listener.remove();
+  }, [checkPermission]);
 
   const upload = async () => {
     try { if (await pickFromGallery()) router.push('/scanner/review'); }
